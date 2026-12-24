@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis Recetas</title>
+<style>
+  :root{
+    --rosa:#E4007C; --rosa-claro:#FF5CA8; --turquesa:#00A99D; --turquesa-osc:#00796B;
+    --amarillo:#FFC400; --naranja:#FF6D00; --verde:#006847; --verde-vivo:#43A047;
+    --crema:#FFF6E5; --papel:#FFFDF7; --texto:#263238;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--crema); color:var(--texto); font-size:20px; line-height:1.45;}
+  header{
+    background:linear-gradient(90deg,var(--rosa) 0%,var(--naranja) 33%,var(--amarillo) 55%,var(--turquesa) 80%,var(--verde-vivo) 100%);
+    padding:10px 12px 16px; text-align:center; box-shadow:0 3px 10px rgba(0,0,0,.25);
+  }
+  header h1{color:#fff; font-size:2.1rem; letter-spacing:.5px; text-shadow:2px 2px 0 rgba(0,0,0,.35); margin-top:6px;}
+  header p{color:#fff; font-size:1.05rem; text-shadow:1px 1px 0 rgba(0,0,0,.35); font-weight:600;}
+  .papel-picado{display:flex; gap:6px; justify-content:center; flex-wrap:nowrap; overflow:hidden;}
+  .papel-picado span{width:34px; height:20px; border-radius:0 0 6px 6px; flex:0 0 auto;}
+  main{max-width:760px; margin:0 auto; padding:16px 12px 40px;}
+  .buscador{display:flex; gap:8px; margin:6px 0 14px;}
+  .buscador input{
+    flex:1; font-size:1.35rem; padding:16px; border:3px solid var(--turquesa); border-radius:16px;
+    background:#fff; color:var(--texto); min-width:0;
+  }
+  .buscador input:focus{outline:3px solid var(--amarillo);}
+  .btn{
+    display:inline-block; border:none; cursor:pointer; font-size:1.25rem; font-weight:700;
+    padding:16px 22px; border-radius:16px; color:#fff; text-align:center; text-decoration:none;
+  }
+  .btn-rosa{background:var(--rosa);} .btn-verde{background:var(--verde);} .btn-turquesa{background:var(--turquesa-osc);}
+  .btn:active{transform:scale(.97);}
+  .btn-publicar{width:100%; margin:4px 0 18px; font-size:1.45rem; background:var(--rosa); box-shadow:0 4px 0 #9C0055;}
+  .chips{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+  .chip{
+    font-size:1.2rem; font-weight:700; padding:12px 20px; border-radius:999px; border:3px solid transparent;
+    background:#fff; color:var(--texto); cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,.12);
+  }
+  .chip.activa{color:#fff;}
+  .chip[data-cat=""]{border-color:var(--verde);}
+  .chip[data-cat=""].activa{background:var(--verde);}
+  .chip[data-cat="Desayunos"]{border-color:var(--naranja);}
+  .chip[data-cat="Desayunos"].activa{background:var(--naranja);}
+  .chip[data-cat="Comidas"]{border-color:var(--rosa);}
+  .chip[data-cat="Comidas"].activa{background:var(--rosa);}
+  .chip[data-cat="Cenas"]{border-color:var(--turquesa-osc);}
+  .chip[data-cat="Cenas"].activa{background:var(--turquesa-osc);}
+  .chip[data-cat="Postres"]{border-color:#8E24AA;}
+  .chip[data-cat="Postres"].activa{background:#8E24AA;}
+  .chip[data-cat="Bebidas"]{border-color:#0277BD;}
+  .chip[data-cat="Bebidas"].activa{background:#0277BD;}
+  .grid{display:grid; grid-template-columns:1fr; gap:18px;}
+  @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr;} }
+  .tarjeta{
+    background:var(--papel); border-radius:20px; overflow:hidden; cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,.15); border-top:8px solid var(--amarillo);
+  }
+  .tarjeta:nth-child(3n+1){border-top-color:var(--rosa);}
+  .tarjeta:nth-child(3n+2){border-top-color:var(--turquesa);}
+  .tarjeta:nth-child(3n){border-top-color:var(--naranja);}
+  .tarjeta img{width:100%; height:210px; object-fit:cover; display:block; background:#FFE0B2;}
+  .sin-foto{
+    height:210px; display:flex; align-items:center; justify-content:center;
+    font-size:4.5rem; font-weight:800; color:#fff; background:linear-gradient(135deg,var(--rosa),var(--naranja));
+  }
+  .tarjeta .cuerpo{padding:14px 16px 18px;}
+  .tarjeta h2{font-size:1.5rem; margin-bottom:6px;}
+  .meta{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .etiqueta{font-size:1rem; font-weight:700; color:#fff; padding:4px 12px; border-radius:999px;}
+  .etiqueta.Desayunos{background:var(--naranja);} .etiqueta.Comidas{background:var(--rosa);}
+  .etiqueta.Cenas{background:var(--turquesa-osc);} .etiqueta.Postres{background:#8E24AA;} .etiqueta.Bebidas{background:#0277BD;}
+  .tiempo{font-size:1.1rem; font-weight:700; color:var(--verde);}
+  .vacio{background:#fff; border-radius:16px; padding:26px; text-align:center; font-size:1.25rem;}
+  /* Detalle */
+  .volver{margin-bottom:14px; background:#fff; color:var(--verde); border:3px solid var(--verde); box-shadow:none;}
+  .detalle{background:var(--papel); border-radius:20px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,.15);}
+  .detalle img{width:100%; max-height:380px; object-fit:cover; display:block;}
+  .detalle .cuerpo{padding:18px;}
+  .detalle h2{font-size:1.9rem; margin-bottom:8px;}
+  .detalle h3{font-size:1.45rem; color:var(--rosa); margin:22px 0 10px; border-bottom:4px solid var(--amarillo); padding-bottom:4px;}
+  .detalle ul{list-style:none;}
+  .detalle ul li{padding:9px 10px; border-bottom:2px dashed #FFE082; font-size:1.15rem;}
+  .detalle ul li::before{content:'• '; color:var(--turquesa-osc); font-weight:800;}
+  .detalle ol{list-style:none; counter-reset:paso;}
+  .detalle ol li{
+    counter-increment:paso; position:relative; padding:12px 12px 12px 58px; margin-bottom:10px;
+    background:#FFF3E0; border-radius:14px; font-size:1.15rem;
+  }
+  .detalle ol li::before{
+    content:counter(paso); position:absolute; left:10px; top:8px; width:38px; height:38px;
+    background:var(--rosa); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:1.2rem;
+  }
+  .credito{font-size:.85rem; color:#78909C; margin-top:14px;}
+  /* Formulario */
+  form label{display:block; font-weight:700; font-size:1.2rem; margin:16px 0 6px; color:var(--verde);}
+  form input[type=text], form select, form textarea{
+    width:100%; font-size:1.2rem; padding:14px; border:3px solid var(--turquesa); border-radius:14px; background:#fff; font-family:inherit;
+  }
+  form textarea{min-height:130px; resize:vertical;}
+  form input[type=file]{font-size:1.1rem; padding:10px 0;}
+  .ayuda{font-size:1rem; color:#546E7A;}
+  .aviso{display:none; border-radius:14px; padding:14px 16px; font-size:1.15rem; font-weight:700; margin:14px 0;}
+  .aviso.ok{display:block; background:#C8E6C9; color:#1B5E20;}
+  .aviso.error{display:block; background:#FFCDD2; color:#B71C1C;}
+  footer{text-align:center; padding:18px 12px 28px; color:#546E7A; font-size:.95rem;}
+  .oculto{display:none !important;}
+</style>
+</head>
+<body>
+<header>
+  <div class="papel-picado" aria-hidden="true">
+    <span style="background:#E4007C"></span><span style="background:#00A99D"></span><span style="background:#FFC400"></span>
+    <span style="background:#FF6D00"></span><span style="background:#43A047"></span><span style="background:#E4007C"></span>
+    <span style="background:#00A99D"></span><span style="background:#FFC400"></span><span style="background:#FF6D00"></span>
+    <span style="background:#43A047"></span><span style="background:#E4007C"></span><span style="background:#00A99D"></span>
+  </div>
+  <h1>Mis Recetas</h1>
+  <p>Cocina mexicana, fácil y con letra grande</p>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section id="vista-inicio">
+    <div class="buscador">
+      <input id="buscar" type="text" placeholder="¿Qué quieres cocinar?" aria-label="Buscar receta">
+    </div>
+    <button class="btn btn-publicar" id="ir-publicar">+ Publicar mi receta</button>
+    <div class="chips" id="chips">
+      <button class="chip activa" data-cat="">Todas</button>
+      <button class="chip" data-cat="Desayunos">Desayunos</button>
+      <button class="chip" data-cat="Comidas">Comidas</button>
+      <button class="chip" data-cat="Cenas">Cenas</button>
+      <button class="chip" data-cat="Postres">Postres</button>
+      <button class="chip" data-cat="Bebidas">Bebidas</button>
+    </div>
+    <div class="grid" id="lista"></div>
+    <div class="vacio oculto" id="vacio">No encontré recetas con eso. Prueba con otra palabra o publica la tuya.</div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="vista-detalle" class="oculto">
+    <button class="btn volver" id="volver-detalle">← Volver</button>
+    <article class="detalle" id="detalle"></article>
+  </section>
+
+  <!-- PUBLICAR -->
+  <section id="vista-publicar" class="oculto">
+    <button class="btn volver" id="volver-publicar">← Volver</button>
+    <h2 style="font-size:1.8rem; color:var(--rosa);">Publica tu receta</h2>
+    <p class="ayuda">Sin cuentas ni contraseñas: llena los datos y aprieta el botón verde.</p>
+    <div class="aviso" id="aviso"></div>
+    <form id="formulario">
+      <label for="f-nombre">Nombre de la receta</label>
+      <input type="text" id="f-nombre" required maxlength="120" placeholder="Ej. Sopa de tortilla">
+      <label for="f-categoria">Categoría</label>
+      <select id="f-categoria">
+        <option>Desayunos</option>
+        <option selected>Comidas</option>
+        <option>Cenas</option>
+        <option>Postres</option>
+        <option>Bebidas</option>
+      </select>
+      <label for="f-tiempo">Tiempo de preparación</label>
+      <input type="text" id="f-tiempo" maxlength="40" placeholder="Ej. 40 min">
+      <label for="f-ingredientes">Ingredientes</label>
+      <textarea id="f-ingredientes" required placeholder="Uno por línea. Ej.:&#10;2 tazas de harina&#10;1 huevo&#10;Sal al gusto"></textarea>
+      <label for="f-pasos">Pasos</label>
+      <textarea id="f-pasos" required placeholder="Uno por línea, en orden. Ej.:&#10;Mezcla todo en un tazón&#10;Fríe por ambos lados"></textarea>
+      <label for="f-foto">Foto (si tienes, es opcional)</label>
+      <input type="file" id="f-foto" accept="image/*">
+      <br><br>
+      <button type="submit" class="btn btn-verde" style="width:100%; font-size:1.5rem;">Publicar receta</button>
+    </form>
+  </section>
+</main>
+
+<footer>
+  Mis Recetas · Hecha en casa, como la comida.<br>
+  Fotos de las recetas iniciales: Wikimedia Commons (licencias libres).
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let categoria = '';
+let texto = '';
+
+function mostrar(vista){
+  for (const v of ['vista-inicio','vista-detalle','vista-publicar']) $(v).classList.add('oculto');
+  $(vista).classList.remove('oculto');
+  window.scrollTo(0,0);
+}
+
+async function cargar(){
+  const params = new URLSearchParams();
+  if (texto) params.set('q', texto);
+  if (categoria) params.set('cat', categoria);
+  const r = await fetch('/api/recetas?' + params.toString());
+  const recetas = await r.json();
+  const lista = $('lista');
+  lista.innerHTML = '';
+  $('vacio').classList.toggle('oculto', recetas.length > 0);
+  for (const rec of recetas){
+    const card = document.createElement('article');
+    card.className = 'tarjeta';
+    const foto = rec.foto
+      ? '<img src="/fotos/' + encodeURIComponent(rec.foto) + '" alt="Foto de ' + rec.nombre.replace(/"/g,'') + '" loading="lazy">'
+      : '<div class="sin-foto">' + rec.nombre.charAt(0).toUpperCase() + '</div>';
+    card.innerHTML = foto + '<div class="cuerpo"><h2></h2><div class="meta">' +
+      '<span class="etiqueta ' + rec.categoria + '">' + rec.categoria + '</span>' +
+      (rec.tiempo ? '<span class="tiempo">Tiempo: ' + rec.tiempo + '</span>' : '') + '</div></div>';
+    card.querySelector('h2').textContent = rec.nombre;
+    card.addEventListener('click', () => abrirDetalle(rec.id));
+    lista.appendChild(card);
+  }
+}
+
+async function abrirDetalle(id){
+  const r = await fetch('/api/recetas/' + id);
+  if (!r.ok) return;
+  const rec = await r.json();
+  const foto = rec.foto
+    ? '<img src="/fotos/' + encodeURIComponent(rec.foto) + '" alt="Foto de ' + rec.nombre.replace(/"/g,'') + '">'
+    : '<div class="sin-foto">' + rec.nombre.charAt(0).toUpperCase() + '</div>';
+  $('detalle').innerHTML = foto + '<div class="cuerpo"><h2></h2>' +
+    '<div class="meta"><span class="etiqueta ' + rec.categoria + '">' + rec.categoria + '</span>' +
+    (rec.tiempo ? '<span class="tiempo">Tiempo: ' + rec.tiempo + '</span>' : '') + '</div>' +
+    '<h3>Ingredientes</h3><ul>' + rec.ingredientes.map(i => '<li></li>').join('') + '</ul>' +
+    '<h3>Preparación</h3><ol>' + rec.pasos.map(p => '<li></li>').join('') + '</ol></div>';
+  const d = $('detalle');
+  d.querySelector('h2').textContent = rec.nombre;
+  d.querySelectorAll('ul li').forEach((li, i) => li.textContent = rec.ingredientes[i]);
+  d.querySelectorAll('ol li').forEach((li, i) => li.textContent = rec.pasos[i]);
+  mostrar('vista-detalle');
+}
+
+let temporizador;
+$('buscar').addEventListener('input', e => {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => { texto = e.target.value.trim(); cargar(); }, 250);
+});
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('activa'));
+  b.classList.add('activa');
+  categoria = b.dataset.cat;
+  cargar();
+});
+$('ir-publicar').addEventListener('click', () => mostrar('vista-publicar'));
+$('volver-detalle').addEventListener('click', () => mostrar('vista-inicio'));
+$('volver-publicar').addEventListener('click', () => mostrar('vista-inicio'));
+
+$('formulario').addEventListener('submit', async e => {
+  e.preventDefault();
+  const aviso = $('aviso');
+  aviso.className = 'aviso';
+  const datos = {
+    nombre: $('f-nombre').value,
+    categoria: $('f-categoria').value,
+    tiempo: $('f-tiempo').value,
+    ingredientes: $('f-ingredientes').value,
+    pasos: $('f-pasos').value
+  };
+  const archivo = $('f-foto').files[0];
+  if (archivo){
+    if (archivo.size > 4 * 1024 * 1024){
+      aviso.className = 'aviso error';
+      aviso.textContent = 'Esa foto pesa mucho (más de 4 MB). Prueba con otra más ligera.';
+      return;
+    }
+    datos.foto = await new Promise(res => {
+      const lector = new FileReader();
+      lector.onload = () => res(lector.result);
+      lector.onerror = () => res('');
+      lector.readAsDataURL(archivo);
+    });
+  }
+  const r = await fetch('/api/recetas', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos)
+  });
+  if (r.ok){
+    aviso.className = 'aviso ok';
+    aviso.textContent = '¡Listo! Tu receta ya está publicada.';
+    $('formulario').reset();
+    await cargar();
+    setTimeout(() => mostrar('vista-inicio'), 900);
+  } else {
+    const err = await r.json().catch(() => ({}));
+    aviso.className = 'aviso error';
+    aviso.textContent = err.error || 'No se pudo publicar. Revisa los datos e intenta otra vez.';
+  }
+});
+
+cargar();
+</script>
+</body>
+</html>

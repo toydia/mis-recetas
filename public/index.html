@@ -194,6 +194,8 @@ function mostrar(vista){
   window.scrollTo(0,0);
 }
 
+function urlFoto(f){ return /^https?:\/\//.test(f) ? f : '/fotos/' + encodeURIComponent(f); }
+
 async function cargar(){
   const params = new URLSearchParams();
   if (texto) params.set('q', texto);
@@ -207,7 +209,7 @@ async function cargar(){
     const card = document.createElement('article');
     card.className = 'tarjeta';
     const foto = rec.foto
-      ? '<img src="/fotos/' + encodeURIComponent(rec.foto) + '" alt="Foto de ' + rec.nombre.replace(/"/g,'') + '" loading="lazy">'
+      ? '<img src="' + urlFoto(rec.foto) + '" alt="Foto de ' + rec.nombre.replace(/"/g,'') + '" loading="lazy">'
       : '<div class="sin-foto">' + rec.nombre.charAt(0).toUpperCase() + '</div>';
     card.innerHTML = foto + '<div class="cuerpo"><h2></h2><div class="meta">' +
       '<span class="etiqueta ' + rec.categoria + '">' + rec.categoria + '</span>' +
@@ -223,7 +225,7 @@ async function abrirDetalle(id){
   if (!r.ok) return;
   const rec = await r.json();
   const foto = rec.foto
-    ? '<img src="/fotos/' + encodeURIComponent(rec.foto) + '" alt="Foto de ' + rec.nombre.replace(/"/g,'') + '">'
+    ? '<img src="' + urlFoto(rec.foto) + '" alt="Foto de ' + rec.nombre.replace(/"/g,'') + '">'
     : '<div class="sin-foto">' + rec.nombre.charAt(0).toUpperCase() + '</div>';
   $('detalle').innerHTML = foto + '<div class="cuerpo"><h2></h2>' +
     '<div class="meta"><span class="etiqueta ' + rec.categoria + '">' + rec.categoria + '</span>' +
